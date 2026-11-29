@@ -1,6 +1,7 @@
 # mk_ssh - the Free Pascal / Lazarus version of the Python mk_ssh
 #   make              build the GUI, build/mk_ssh   (needs Lazarus, BGRABitmap and BGRAControls, see README.md)
 #   make test         compare the config parser with the Python one (needs ../mk_ssh, see tests/compare.sh)
+#   make deb          build a Debian package, build/mk-ssh_<version>_<arch>.deb
 #   make install      install the program, desktop entry and icons   (PREFIX=/usr/local, DESTDIR for packaging)
 #   make uninstall
 #   make clean
@@ -8,7 +9,10 @@ PREFIX ?= /usr/local
 BINDIR ?= $(PREFIX)/bin
 WS     ?= gtk2
 
-.PHONY: all test install uninstall clean
+deb: build/mk_ssh
+	tools/mkdeb.sh
+
+.PHONY: deb all test install uninstall clean
 
 all:
 	mkdir -p build/gui-units

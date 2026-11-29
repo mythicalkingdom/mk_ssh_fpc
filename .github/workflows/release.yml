@@ -1,0 +1,80 @@
+# Builds the Debian package and the Windows installer.
+#   - on a version tag (v1.0.0 ...): also attaches both to a DRAFT GitHub release for you to look at and publish
+#   - by hand: Actions, Release, Run workflow (the files are kept as workflow artifacts)
+# Not tried yet.  The installer is unsigned.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deb:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lazarus
+        run: sudo apt-get update && sudo apt-get install -y lazarus-ide-gtk2 lcl-gtk2 fakeroot fontconfig
+      - name: Install BGRABitmap and BGRAControls
+        run: |
+          git clone https://github.com/bgrabitmap/bgrabitmap "$RUNNER_TEMP/bgrabitmap"
+          git -C "$RUNNER_TEMP/bgrabitmap" checkout 96bbb01132d94c0ace3bcb52d8d2226dc0b72b00
+          git clone https://github.com/bgrabitmap/bgracontrols "$RUNNER_TEMP/bgracontrols"
+          git -C "$RUNNER_TEMP/bgracontrols" checkout 91dc24d36cca6d20abeca4c4be70b0cb155c57e2
+          lazbuild --add-package-link "$RUNNER_TEMP/bgrabitmap/bgrabitmap/bgrabitmappack.lpk"
+          lazbuild --add-package-link "$RUNNER_TEMP/bgracontrols/bgracontrols.lpk"
+      - name: Build the program and the package
+        run: make deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: build/mk-ssh_*.deb
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lazarus
+        uses: gcarreno/setup-lazarus@v3
+        with:
+          lazarus-version: '4.0'
+      - name: Install BGRABitmap and BGRAControls
+        shell: pwsh
+        run: |
+          git clone https://github.com/bgrabitmap/bgrabitmap "$env:RUNNER_TEMP/bgrabitmap"
+          git -C "$env:RUNNER_TEMP/bgrabitmap" checkout 96bbb01132d94c0ace3bcb52d8d2226dc0b72b00
+          git clone https://github.com/bgrabitmap/bgracontrols "$env:RUNNER_TEMP/bgracontrols"
+          git -C "$env:RUNNER_TEMP/bgracontrols" checkout 91dc24d36cca6d20abeca4c4be70b0cb155c57e2
+          lazbuild --add-package-link "$env:RUNNER_TEMP/bgrabitmap/bgrabitmap/bgrabitmappack.lpk"
+          lazbuild --add-package-link "$env:RUNNER_TEMP/bgracontrols/bgracontrols.lpk"
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --no-progress -y
+      - name: Build the installer
+        shell: cmd
+        run: installer\build-installer.bat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: installer/Output/mk_ssh-*-setup.exe
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [deb, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: |
+            dist/deb/*.deb
+            dist/windows-installer/*.exe

@@ -21,11 +21,15 @@ dark red buttons, grouped host list, thin overlay scrollbars), drawn with BGRABi
     make              # build/mk_ssh   (WS=gtk3 or qt6 for another widget set)
     make install      # PREFIX=/usr/local
 
-Windows: `build.bat` (not tried).
+Packages: `make deb` builds `build/mk-ssh_<version>_<arch>.deb`; on Windows `installer\build-installer.bat` builds
+`installer\Output\mk_ssh-<version>-setup.exe` (Inno Setup 6, see `installer/README.md`).  The version is in
+`src/mkssh_version.pas`.  `.github/workflows/release.yml` builds both on a version tag.  The Windows build and the
+workflow have not been tried yet.
 
 ## Layout
 
     src/uSshConfig.pas    the config parser / evaluator (port of ssh_config.py)
+    src/mkssh_version.pas the version
     src/uSshConnect.pas   hosts, ssh arguments, starting a terminal (port of connect_core.py)
     gui/                  the Lazarus project: uMain.pas (window), uWidgets.pas (buttons, thin scrollbars)
     tests/compare.sh      runs the Pascal and the Python parsers over config files and compares hosts, groups
@@ -37,3 +41,7 @@ Differences from the Python version: the window never hides Connect behind a lon
 follows the mouse exactly, and the first Config… dialog opens in `~/.ssh`.  As in the Python version, `Match all`
 and the other criteria besides host, user and exec are not evaluated here: the preview says so and Connect hands
 the host to `ssh -F CONFIG HOST`.
+
+## License
+
+GNU General Public License version 3, see `LICENSE`.
