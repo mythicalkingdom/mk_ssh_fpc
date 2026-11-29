@@ -1,0 +1,7 @@
+build/
+gui/*.res
+gui/lib/
+*.o
+*.ppu
+*.compiled
+*~

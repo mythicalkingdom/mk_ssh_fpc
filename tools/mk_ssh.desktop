@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=mk_ssh
+GenericName=SSH connection launcher
+Comment=Pick a host from your OpenSSH config and connect in a terminal
+Exec=mk_ssh
+Icon=mk_ssh
+Terminal=false
+Categories=Network;RemoteAccess;
+Keywords=ssh;terminal;remote;
