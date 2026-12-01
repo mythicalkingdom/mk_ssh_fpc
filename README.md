@@ -4,6 +4,8 @@ The Free Pascal / Lazarus version of the Python `mk_ssh`: pick a host from your 
 will use for it, and connect in a terminal window.  The same window as the Python / Tk version (white background,
 dark red buttons, grouped host list, thin overlay scrollbars), drawn with BGRABitmap on the LCL like `mkbible`.
 
+![mk_ssh showing the settings of a host](docs/screenshot.png)
+
 - Hosts come from `~/.ssh/config` (or any file with **Config…**), Includes followed, grouped by
   `#GroupStart NAME` / `#GroupEnd` comments.  One group is open at a time; the filter box searches all of them.
 - Click a host to see its settings (Host and Match blocks evaluated, `Match exec` included); **Connect** or a double
