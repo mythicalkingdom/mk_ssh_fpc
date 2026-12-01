@@ -50,7 +50,7 @@ type
   TFlatButton = class(TBGRAVirtualScreen)
   private
     FCaption: String;
-    FHot, FDown: Boolean;
+    FHot, FDown, FHamburger: Boolean;
     procedure DoRedraw(Sender: TObject; Bmp: TBGRABitmap);
   protected
     procedure MouseEnter; override;
@@ -63,6 +63,7 @@ type
     procedure SetCaption(const ACaption: String);
     function IdealWidth(MinChars: Integer): Integer;
     property Caption_: String read FCaption;
+    property Hamburger: Boolean read FHamburger write FHamburger;     { three lines instead of a caption }
   end;
 
   { a view on a content larger than itself, scrolled by the wheel, the keys and the thin overlay scrollbars }
@@ -208,7 +209,7 @@ end;
 
 procedure TFlatButton.DoRedraw(Sender: TObject; Bmp: TBGRABitmap);
 var
-  Bg, Fg: Integer;
+  Bg, Fg, LW, LH, Gap, X0, Y0, k: Integer;
   Sz: TSize;
 begin
   Bg := CRed; Fg := ClWhite_;
@@ -218,6 +219,15 @@ begin
   Bmp.Fill(RGBPix(ClWhite_));
   Bmp.FillRoundRectAntialias(0, 0, Width, Height, S_(BtnRadius), S_(BtnRadius), RGBPix(CHilite));
   Bmp.FillRoundRectAntialias(1, 1, Width - 1, Height - 1, S_(BtnRadius) - 1, S_(BtnRadius) - 1, RGBPix(Bg));
+  if FHamburger then
+    begin
+    LW := S_(16); LH := Max(2, S_(2)); Gap := S_(4);
+    X0 := (Width - LW) div 2;
+    Y0 := (Height - (3 * LH + 2 * Gap)) div 2;
+    for k := 0 to 2 do
+      Bmp.FillRoundRectAntialias(X0, Y0 + k * (LH + Gap), X0 + LW, Y0 + k * (LH + Gap) + LH, LH / 2, LH / 2, RGBPix(Fg));
+    Exit;
+    end;
   SetFont(Bmp, SegoeName, 11, True, False);
   Sz := Bmp.TextSize(FCaption);
   Bmp.TextOut((Width - Sz.cx) div 2, (Height - Sz.cy) div 2, FCaption, RGBPix(Fg));

@@ -6,9 +6,9 @@ unit uMain;
 interface
 
 uses
-  Classes, SysUtils, Graphics, Forms, Controls, StdCtrls, ExtCtrls, Dialogs, Clipbrd, LCLType, LCLIntf, Math,
+  Classes, SysUtils, Graphics, Forms, Controls, StdCtrls, ExtCtrls, Dialogs, Menus, Clipbrd, LCLType, LCLIntf, Math,
   LazUTF8, Types, BGRABitmap, BGRABitmapTypes, BGRAVirtualScreen,
-  uWidgets, uSshConfig, uSshConnect;
+  uWidgets, uSshConfig, uSshConnect, uAbout, mkssh_version;
 
 type
   { ---------------------------------------------------------------- the host list }
@@ -85,7 +85,8 @@ type
   { ---------------------------------------------------------------- the window }
   TMainForm = class(TForm)
   private
-    BtnReload, BtnConfig, BtnEdit, BtnConnect: TFlatButton;
+    BtnReload, BtnConfig, BtnEdit, BtnConnect, BtnMenu: TFlatButton;
+    MainMenu_: TPopupMenu;
     FilterFrame, FilterInner, DetailFrame: TPanel;
     FilterEd: TEdit;
     StatusLbl: TLabel;
@@ -106,6 +107,8 @@ type
     procedure ConfigClick(Sender: TObject);
     procedure EditClick(Sender: TObject);
     procedure ConnectClick(Sender: TObject);
+    procedure MenuClick(Sender: TObject);
+    procedure AboutClick(Sender: TObject);
     procedure FilterChange(Sender: TObject);
     procedure StatusTick(Sender: TObject);
     procedure WatchTick(Sender: TObject);
@@ -577,6 +580,8 @@ end;
 { ================================================================== TMainForm }
 
 constructor TMainForm.Create(TheOwner: TComponent);
+var
+  Item: TMenuItem;
 begin
   inherited CreateNew(TheOwner);
   Scaled := False;
@@ -642,6 +647,16 @@ begin
   BtnConnect.OnClick := @ConnectClick;
   BtnConnect.Enabled := False;
 
+  BtnMenu := TFlatButton.Create(Self);
+  BtnMenu.Parent := Self;
+  BtnMenu.Hamburger := True;
+  BtnMenu.OnClick := @MenuClick;
+  MainMenu_ := TPopupMenu.Create(Self);
+  Item := TMenuItem.Create(MainMenu_);
+  Item.Caption := 'About mk_ssh';
+  Item.OnClick := @AboutClick;
+  MainMenu_.Items.Add(Item);
+
   DetailFrame := TPanel.Create(Self);
   DetailFrame.Parent := Self;
   DetailFrame.BevelOuter := bvNone;
@@ -696,7 +711,8 @@ begin
   Hosts.SetBounds(M, FilterFrame.Top + FilterFrame.Height + S_(4), SideW, H - M - (FilterFrame.Top + FilterFrame.Height + S_(4)));
 
   BW := BtnConnect.IdealWidth(12);
-  BtnConnect.SetBounds(W - M - BW, TopY, BW, BtnH);
+  BtnMenu.SetBounds(W - M - BtnH, TopY, BtnH, BtnH);
+  BtnConnect.SetBounds(BtnMenu.Left - S_(10) - BW, TopY, BW, BtnH);
   StatusLbl.SetBounds(X0, TopY, Max(10, BtnConnect.Left - S_(20) - X0), BtnH);
   DetailFrame.SetBounds(X0, TopY + BtnH + S_(10), Max(10, W - M - X0), H - M - (TopY + BtnH + S_(10)));
   Details.SetBounds(1, 1, DetailFrame.Width - 2, DetailFrame.Height - 2);
@@ -909,6 +925,20 @@ begin
   except
     on E: Exception do ErrorBox('Error', 'Failed to launch SSH: ' + E.Message);
   end;
+end;
+
+{ the three line menu: a pop-up under the button, its right edge on the button's }
+procedure TMainForm.MenuClick(Sender: TObject);
+var
+  P: TPoint;
+begin
+  P := ClientToScreen(Point(BtnMenu.Left, BtnMenu.Top + BtnMenu.Height));
+  MainMenu_.Popup(P.X, P.Y);
+end;
+
+procedure TMainForm.AboutClick(Sender: TObject);
+begin
+  AboutDialog(Self, MkVersion);
 end;
 
 procedure TMainForm.ConnectClick(Sender: TObject);
