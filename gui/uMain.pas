@@ -109,6 +109,7 @@ type
     procedure ConnectClick(Sender: TObject);
     procedure MenuClick(Sender: TObject);
     procedure AboutClick(Sender: TObject);
+    procedure QuitClick(Sender: TObject);
     procedure FilterChange(Sender: TObject);
     procedure StatusTick(Sender: TObject);
     procedure WatchTick(Sender: TObject);
@@ -656,6 +657,14 @@ begin
   Item.Caption := 'About mk_ssh';
   Item.OnClick := @AboutClick;
   MainMenu_.Items.Add(Item);
+  Item := TMenuItem.Create(MainMenu_);
+  Item.Caption := '-';
+  MainMenu_.Items.Add(Item);
+  Item := TMenuItem.Create(MainMenu_);
+  Item.Caption := 'Quit';
+  Item.ShortCut := ShortCut(VK_Q, [ssCtrl]);
+  Item.OnClick := @QuitClick;
+  MainMenu_.Items.Add(Item);
 
   DetailFrame := TPanel.Create(Self);
   DetailFrame.Parent := Self;
@@ -732,6 +741,13 @@ end;
 
 procedure TMainForm.FormKeyDownEv(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
+  { the standard quit keys: Ctrl+Q and Ctrl+W (Alt+F4 is the window manager's) }
+  if (ssCtrl in Shift) and ((Key = VK_Q) or (Key = VK_W)) then
+    begin
+    Key := 0;
+    Close;
+    Exit;
+    end;
   if (Key = VK_C) and (ssCtrl in Shift) and Details.HasSelection and not FilterEd.Focused then
     begin
     Clipboard.AsText := Details.SelectedText;
@@ -934,6 +950,11 @@ var
 begin
   P := ClientToScreen(Point(BtnMenu.Left, BtnMenu.Top + BtnMenu.Height));
   MainMenu_.Popup(P.X, P.Y);
+end;
+
+procedure TMainForm.QuitClick(Sender: TObject);
+begin
+  Close;
 end;
 
 procedure TMainForm.AboutClick(Sender: TObject);

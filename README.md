@@ -10,6 +10,7 @@ dark red buttons, grouped host list, thin overlay scrollbars), drawn with BGRABi
   click starts `ssh` in gnome-terminal, konsole, xfce4-terminal, mate-terminal, alacritty, kitty, tilix, lxterminal
   or xterm (Windows: Windows Terminal, macOS: Terminal).
 - **Reload** reads the file again, it also reloads by itself when the file changes.  **Edit** opens it in the default editor.
+- The three-line menu (top right) has About and Quit; Ctrl+Q or Ctrl+W quits too.
 - Text in the details can be selected with the mouse (double click: a word) and copied with Ctrl+C.
 
 ## Build
