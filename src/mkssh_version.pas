@@ -6,7 +6,7 @@ unit mkssh_version;
 interface
 
 const
-  MkVersion = '1.0.0';
+  MkVersion = '1.01';
 
 implementation
 
